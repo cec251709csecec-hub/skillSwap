@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skillswap — Student Peer-to-Peer Skill Exchange</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <!-- AUTH GATE -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950/40 to-slate-950">
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-lg">S</div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Skillswap</h1>
+          <p class="text-xs text-slate-400">Peer-to-Peer Student Skill Exchange</p>
+        </div>
+      </div>
+
+      <div class="flex rounded-lg bg-slate-800 p-1 mb-6 text-sm font-medium">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-md bg-indigo-600 text-white transition">Log In</button>
+        <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-md text-slate-400 hover:text-white transition">Sign Up</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="signup-fields" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Full Name</label>
+            <input id="auth-name" type="text" placeholder="e.g., Vansh Saini" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Roll No.</label>
+              <input id="auth-roll" type="text" placeholder="e.g., 2559846" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Department</label>
+              <input id="auth-dept" type="text" value="B.Tech CSE" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">College Email</label>
+          <input id="auth-email" type="email" required placeholder="vansh.2559846@cgc.edu.in" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+          <input id="auth-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm transition">Enter Skillswap</button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-800">
+        <p class="text-xs text-slate-400 mb-3">Quick 1-Click Demo Student Login:</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button onclick="quickLogin('Vansh Saini', '2559846', 'B.Tech CSE (A2)', 'vansh.2559846@cgc.edu.in')" class="text-left px-3 py-2 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-xs flex justify-between items-center">
+            <span><strong class="text-indigo-400">Vansh Saini</strong> • Roll 2559846</span>
+            <span class="text-slate-400">B.Tech CSE</span>
+          </button>
+          <button onclick="quickLogin('Ananya Verma', '2559812', 'B.Tech CSE (A1)', 'ananya.2559812@cgc.edu.in')" class="text-left px-3 py-2 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-xs flex justify-between items-center">
+            <span><strong class="text-emerald-400">Ananya Verma</strong> • Roll 2559812</span>
+            <span class="text-slate-400">UI/UX &amp; Figma</span>
+          </button>
+          <button onclick="quickLogin('Rohan Mehta', '2559834', 'B.Tech IT (B1)', 'rohan.2559834@cgc.edu.in')" class="text-left px-3 py-2 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-xs flex justify-between items-center">
+            <span><strong class="text-amber-400">Rohan Mehta</strong> • Roll 2559834</span>
+            <span class="text-slate-400">Python &amp; DSA</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="app-workspace" class="hidden min-h-screen flex flex-col">
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold">S</div>
+          <div>
+            <span class="font-bold text-lg tracking-tight">Skillswap</span>
+            <span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Campus Exchange</span>
+          </div>
+        </div>
+        <nav class="flex items-center gap-2 text-xs sm:text-sm">
+          <button onclick="showSection('explore')" id="nav-explore" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium">Explore Swaps</button>
+          <button onclick="showSection('requests')" id="nav-requests" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800">My Swaps (<span id="req-count">0</span>)</button>
+          <button onclick="showSection('post')" id="nav-post" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800">+ Post a Skill</button>
+          <button onclick="showSection('profile')" id="nav-profile" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800">My Profile</button>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/30">Log Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+      <!-- EXPLORE SECTION -->
+      <section id="sec-explore">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold">Explore Peer Skill Swaps</h2>
+            <p class="text-sm text-slate-400">Trade what you know for what you want to learn—zero fees, pure peer collaboration.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="search-input" oninput="renderListings()" type="text" placeholder="Search skills..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500" />
+            <select id="filter-category" onchange="renderListings()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm">
+              <option value="All">All Categories</option>
+              <option value="Programming">Programming</option>
+              <option value="Design">Design &amp; Video</option>
+              <option value="Academics">Academics &amp; DSA</option>
+              <option value="Music &amp; Arts">Music &amp; Arts</option>
+            </select>
+            <select id="filter-level" onchange="renderListings()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm">
+              <option value="All">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- MY SWAPS / REQUESTS -->
+      <section id="sec-requests" class="hidden">
+        <h2 class="text-2xl font-bold mb-2">My Swap Requests</h2>
+        <p class="text-sm text-slate-400 mb-6">Manage incoming proposals and track outgoing skill-exchange requests.</p>
+        <div id="requests-list" class="space-y-3"></div>
+      </section>
+
+      <!-- POST A SKILL -->
+      <section id="sec-post" class="hidden max-w-xl mx-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h2 class="text-xl font-bold mb-1">Post a New Skill Swap</h2>
+          <p class="text-sm text-slate-400 mb-5">List a skill you can teach and the skill you want in return.</p>
+          <form onsubmit="createListing(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Skill I Can Teach (Offer)</label>
+              <input id="post-offer" required type="text" placeholder="e.g., Frontend Web Dev (HTML/CSS/JS)" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Skill I Want to Learn (Seeking)</label>
+              <input id="post-seek" required type="text" placeholder="e.g., C++ STL &amp; Competitive Programming" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+                <select id="post-cat" class="w-full px-3 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+                  <option>Programming</option>
+                  <option>Design</option>
+                  <option>Academics</option>
+                  <option>Music &amp; Arts</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Proficiency Level</label>
+                <select id="post-level" class="w-full px-3 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Session Format &amp; Notes</label>
+              <textarea id="post-desc" rows="3" required placeholder="e.g., 2 evening sessions/week over Google Meet or campus library." class="w-full px-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm">Publish Skill Listing</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PROFILE SECTION -->
+      <section id="sec-profile" class="hidden max-w-xl mx-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center gap-4 mb-5">
+            <div id="prof-avatar" class="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-2xl font-bold">V</div>
+            <div>
+              <h2 id="prof-name" class="text-xl font-bold">Vansh Saini</h2>
+              <p id="prof-meta" class="text-sm text-slate-400">Roll No: 2559846 • B.Tech CSE (A2)</p>
+              <p id="prof-email" class="text-xs text-indigo-400 mt-0.5">vansh.2559846@cgc.edu.in</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center mb-5">
+            <div class="p-3 rounded-xl bg-slate-800/70">
+              <div id="stat-listings" class="text-xl font-bold text-indigo-400">0</div>
+              <div class="text-xs text-slate-400">Total Listings</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-800/70">
+              <div id="stat-swaps" class="text-xl font-bold text-emerald-400">0</div>
+              <div class="text-xs text-slate-400">Swap Requests</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-800/70">
+              <div class="text-xl font-bold text-amber-400">4.9 ★</div>
+              <div class="text-xs text-slate-400">Peer Rating</div>
+            </div>
+          </div>
+          <button onclick="resetDemoData()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">Reset Demo Listings &amp; Requests</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_LISTINGS = [
+      { id: 1, author: "Vansh Saini", roll: "2559846", offer: "HTML, CSS & JavaScript Web Dev", seek: "DSA & Competitive C++", category: "Programming", level: "Intermediate", desc: "Can help you build responsive portfolio websites and interactive JS apps in exchange for DSA mock interviews." },
+      { id: 2, author: "Ananya Verma", roll: "2559812", offer: "Figma UI/UX & Reels Editing", seek: "Python Basics & Automation", category: "Design", level: "Advanced", desc: "Happy to design app wireframes or edit short-form videos for Python scripting help." },
+      { id: 3, author: "Rohan Mehta", roll: "2559834", offer: "Python & Data Structures", seek: "Frontend Tailwind CSS", category: "Academics", level: "Advanced", desc: "1-on-1 problem solving for stacks, trees, and recursion. Looking to improve my CSS layout skills." },
+      { id: 4, author: "Kabir Gill", roll: "2559860", offer: "Acoustic Guitar & Music Theory", seek: "C Programming Pointers", category: "Music & Arts", level: "Beginner", desc: "Learn chords and strumming patterns in 3 sessions; need help with C lab assignments." }
+    ];
+
+    let authMode = 'login';
+    let currentUser = JSON.parse(localStorage.getItem('skillswap_user') || 'null');
+    let listings = JSON.parse(localStorage.getItem('skillswap_listings') || 'null') || DEFAULT_LISTINGS;
+    let requests = JSON.parse(localStorage.getItem('skillswap_requests') || '[]');
+
+    function saveState() {
+      localStorage.setItem('skillswap_user', JSON.stringify(currentUser));
+      localStorage.setItem('skillswap_listings', JSON.stringify(listings));
+      localStorage.setItem('skillswap_requests', JSON.stringify(requests));
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('signup-fields').classList.toggle('hidden', mode === 'login');
+      document.getElementById('tab-login').className = mode === 'login' ? 'flex-1 py-2 rounded-md bg-indigo-600 text-white transition' : 'flex-1 py-2 rounded-md text-slate-400 hover:text-white transition';
+      document.getElementById('tab-signup').className = mode === 'signup' ? 'flex-1 py-2 rounded-md bg-indigo-600 text-white transition' : 'flex-1 py-2 rounded-md text-slate-400 hover:text-white transition';
+      document.getElementById('auth-submit').textContent = mode === 'login' ? 'Enter Skillswap' : 'Create Student Account';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const name = authMode === 'signup' ? (document.getElementById('auth-name').value.trim() || 'Student User') : (email.split('@')[0].replace('.', ' ').replace(/\b\w/g, c => c.toUpperCase()));
+      const roll = authMode === 'signup' ? (document.getElementById('auth-roll').value.trim() || '2559846') : '2559846';
+      const dept = authMode === 'signup' ? (document.getElementById('auth-dept').value.trim() || 'B.Tech CSE') : 'B.Tech CSE';
+      currentUser = { name, roll, dept, email };
+      saveState();
+      initApp();
+    }
+
+    function quickLogin(name, roll, dept, email) {
+      currentUser = { name, roll, dept, email };
+      saveState();
+      initApp();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('skillswap_user');
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+    }
+
+    function showSection(sec) {
+      ['explore', 'requests', 'post', 'profile'].forEach(s => {
+        document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
+        const btn = document.getElementById('nav-' + s);
+        btn.className = s === sec ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium' : 'px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800';
+      });
+      if (sec === 'profile') updateProfile();
+    }
+
+    function renderListings() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const lvl = document.getElementById('filter-level').value;
+      const grid = document.getElementById('listings-grid');
+      const filtered = listings.filter(item => {
+        const matchQ = item.offer.toLowerCase().includes(q) || item.seek.toLowerCase().includes(q) || item.author.toLowerCase().includes(q);
+        const matchC = cat === 'All' || item.category === cat;
+        const matchL = lvl === 'All' || item.level === lvl;
+        return matchQ && matchC && matchL;
+      });
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-500/50 transition">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 font-medium">${item.category}</span>
+              <span class="text-slate-400">${item.level}</span>
+            </div>
+            <div class="mb-3">
+              <div class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Offers</div>
+              <h3 class="text-base font-bold text-white">${item.offer}</h3>
+            </div>
+            <div class="mb-3">
+              <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Wants to Learn</div>
+              <p class="text-sm text-slate-200 font-medium">${item.seek}</p>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">${item.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+            <div class="text-xs">
+              <span class="font-semibold text-slate-200">${item.author}</span>
+              <span class="text-slate-500 block">Roll ${item.roll}</span>
+            </div>
+            <button onclick="sendSwapRequest(${item.id})" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition">Request Swap</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-slate-400 text-sm col-span-full">No matching skill swaps found.</p>';
+    }
+
+    function sendSwapRequest(listingId) {
+      const item = listings.find(l => l.id === listingId);
+      if (!item) return;
+      if (requests.some(r => r.listingId === listingId && r.from === currentUser.name)) {
+        alert('You already sent a swap request for this listing!');
+        return;
+      }
+      requests.unshift({
+        id: Date.now(),
+        listingId,
+        offer: item.offer,
+        seek: item.seek,
+        to: item.author,
+        from: currentUser.name,
+        status: 'Pending'
+      });
+      saveState();
+      renderRequests();
+      alert('Swap request sent to ' + item.author + '!');
+    }
+
+    function updateRequestStatus(id, status) {
+      requests = requests.map(r => r.id === id ? { ...r, status } : r);
+      saveState();
+      renderRequests();
+    }
+
+    function renderRequests() {
+      document.getElementById('req-count').textContent = requests.length;
+      const list = document.getElementById('requests-list');
+      if (!requests.length) {
+        list.innerHTML = '<div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-sm text-slate-400">No swap requests yet. Explore listings and click "Request Swap" to start collaborating!</div>';
+        return;
+      }
+      list.innerHTML = requests.map(r => `
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-bold text-white">${r.offer} <span class="text-slate-500">⇄</span> ${r.seek}</div>
+            <div class="text-xs text-slate-400 mt-0.5">From: <strong>${r.from}</strong> → To: <strong>${r.to}</strong></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.status === 'Accepted' ? 'bg-emerald-500/20 text-emerald-300' : r.status === 'Declined' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${r.status}</span>
+            ${r.status === 'Pending' ? `
+              <button onclick="updateRequestStatus(${r.id}, 'Accepted')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium">Accept</button>
+              <button onclick="updateRequestStatus(${r.id}, 'Declined')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">Decline</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createListing(e) {
+      e.preventDefault();
+      listings.unshift({
+        id: Date.now(),
+        author: currentUser.name,
+        roll: currentUser.roll,
+        offer: document.getElementById('post-offer').value.trim(),
+        seek: document.getElementById('post-seek').value.trim(),
+        category: document.getElementById('post-cat').value,
+        level: document.getElementById('post-level').value,
+        desc: document.getElementById('post-desc').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      renderListings();
+      showSection('explore');
+    }
+
+    function updateProfile() {
+      document.getElementById('prof-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      document.getElementById('prof-name').textContent = currentUser.name;
+      document.getElementById('prof-meta').textContent = `Roll No: ${currentUser.roll} • ${currentUser.dept}`;
+      document.getElementById('prof-email').textContent = currentUser.email;
+      document.getElementById('stat-listings').textContent = listings.length;
+      document.getElementById('stat-swaps').textContent = requests.length;
+    }
+
+    function resetDemoData() {
+      listings = DEFAULT_LISTINGS;
+      requests = [];
+      saveState();
+      renderListings();
+      renderRequests();
+      updateProfile();
+    }
+
+    function initApp() {
+      if (!currentUser) return;
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+      renderListings();
+      renderRequests();
+      updateProfile();
+    }
+
+    if (currentUser) initApp();
+  </script>
+</body>
+</html>
